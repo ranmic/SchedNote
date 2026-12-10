@@ -10,8 +10,8 @@ The project builds cleanly with `./gradlew assembleDebug`. Treat a compile error
 
 ## Build, install, run
 
-Run from the project root (macOS). `.claude/settings.json` sets `JAVA_HOME` (Android Studio's bundled JDK) and `ANDROID_HOME`.
-If either path is wrong on this Mac, fix it there.
+Run from the project root (macOS). `.claude/settings.json` sets `JAVA_HOME` (Android Studio's bundled JDK).
+Set `ANDROID_HOME`, and override `JAVA_HOME` if needed, in `.claude/settings.local.json`, which is not committed. Keep personal paths out of committed files.
 
 ```sh
 ./gradlew assembleDebug          # build → app/build/outputs/apk/debug/app-debug.apk
@@ -19,15 +19,15 @@ If either path is wrong on this Mac, fix it there.
 ./gradlew lint                   # Android lint
 ```
 
-adb may not be on PATH, so call it by its full path, as below (`$ANDROID_HOME/platform-tools/adb`, written out so permission rules can match it).
+adb may not be on PATH, so call it by its full path, as below (the default macOS SDK location, written out so permission rules can match it).
 
 ```sh
-/Users/ran/Library/Android/sdk/platform-tools/adb shell am start -n app.schednote/.MainActivity
-/Users/ran/Library/Android/sdk/platform-tools/adb logcat --pid=$(/Users/ran/Library/Android/sdk/platform-tools/adb shell pidof -s app.schednote)
+~/Library/Android/sdk/platform-tools/adb shell am start -n app.schednote/.MainActivity
+~/Library/Android/sdk/platform-tools/adb logcat --pid=$(~/Library/Android/sdk/platform-tools/adb shell pidof -s app.schednote)
 # Post a test notification to capture (Android 10+; posts from the shell's package):
-/Users/ran/Library/Android/sdk/platform-tools/adb shell cmd notification post -S bigtext -t "Test title" test_tag "Body text to remind me about"
+~/Library/Android/sdk/platform-tools/adb shell cmd notification post -S bigtext -t "Test title" test_tag "Body text to remind me about"
 # Open notification-access settings:
-/Users/ran/Library/Android/sdk/platform-tools/adb shell am start -a android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+~/Library/Android/sdk/platform-tools/adb shell am start -a android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
 ```
 
 There are no unit tests yet. To verify a change, build, install and exercise the flow on the device.
@@ -69,7 +69,7 @@ How the pieces connect:
 - Database and alarm work runs off the main thread (`Dispatchers.IO` or the service's executor).
 - PendingIntent request codes: an alarm uses `taskId`, and the action buttons use `taskId * 10 + slot`. Keep these from colliding.
 - All PendingIntents use `FLAG_IMMUTABLE`.
-- Everything stays on the device. Don't add the INTERNET permission or analytics.
+- Everything stays on the device. Don't add the INTERNET permission or analytics, and keep backup and device transfer off (`allowBackup="false"` plus `res/xml/data_extraction_rules.xml`).
 - UI strings are English. The user's phone may be set to Hebrew, so keep layouts RTL-safe: use start/end, never left/right.
 
 ## Gotchas

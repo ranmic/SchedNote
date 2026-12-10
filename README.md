@@ -10,7 +10,7 @@ Turn any Android notification into a reminder for a specific date and time.
 - **"Remind me" Quick Settings tile:** pull down the drawer, tap the tile, pick the notification, pick a time. The app closes and you're back where you were.
 - **Share sheet:** share text from any app → *Remind me later*.
 - **Reminders tab:** upcoming and done reminders. You can check them off, delete them, tap one to reschedule it, or use **+** to add your own.
-- Reminders survive reboots and app updates. Everything stays on the phone: there's no internet permission.
+- Reminders survive reboots and app updates. Everything stays on the phone: there's no internet permission, and Android backup is turned off. That also means reminders don't carry over to a new phone.
 
 ## Build and install
 
@@ -44,3 +44,7 @@ Most notifications are captured. Ongoing ones, like music players, downloads and
 | `SchedNoteTileService.kt` | Quick Settings tile |
 | `Ui.kt` | Compose screens and the reminder editor dialog |
 | `MainActivity.kt` | Entry point; handles the tile and share intents |
+
+## License
+
+[MIT](LICENSE)
