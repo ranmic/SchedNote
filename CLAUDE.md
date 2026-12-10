@@ -6,8 +6,7 @@ Personal project, sideloaded; not on Google Play.
 
 ## Status
 
-The code has **never been compiled**. It was written in an environment without the Android SDK.
-Expect a few compile errors on the first build. Fix them, and keep the design unchanged.
+The project builds cleanly with `./gradlew assembleDebug`. Treat a compile error as a regression from a recent change, and keep the design unchanged when fixing it.
 
 ## Build, install, run
 
@@ -20,15 +19,15 @@ If either path is wrong on this Mac, fix it there.
 ./gradlew lint                   # Android lint
 ```
 
-adb lives in `$ANDROID_HOME/platform-tools/adb`. It may not be on PATH, so use the full path if `adb` isn't found.
+adb may not be on PATH, so call it by its full path, as below (`$ANDROID_HOME/platform-tools/adb`, written out so permission rules can match it).
 
 ```sh
-adb shell am start -n app.schednote/.MainActivity
-adb logcat --pid=$(adb shell pidof -s app.schednote)
+/Users/ran/Library/Android/sdk/platform-tools/adb shell am start -n app.schednote/.MainActivity
+/Users/ran/Library/Android/sdk/platform-tools/adb logcat --pid=$(/Users/ran/Library/Android/sdk/platform-tools/adb shell pidof -s app.schednote)
 # Post a test notification to capture (Android 10+; posts from the shell's package):
-adb shell cmd notification post -S bigtext -t "Test title" test_tag "Body text to remind me about"
+/Users/ran/Library/Android/sdk/platform-tools/adb shell cmd notification post -S bigtext -t "Test title" test_tag "Body text to remind me about"
 # Open notification-access settings:
-adb shell am start -a android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+/Users/ran/Library/Android/sdk/platform-tools/adb shell am start -a android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
 ```
 
 There are no unit tests yet. To verify a change, build, install and exercise the flow on the device.
@@ -51,6 +50,8 @@ All source is in `app/src/main/java/app/schednote/`.
 | `SchedNoteTileService.kt` | Quick Settings tile. It opens `MainActivity` with `EXTRA_QUICK`, and the activity closes itself after saving. |
 | `MainActivity.kt` | Entry point. Handles tile launches and `ACTION_SEND` text shares. |
 | `Ui.kt` | All Compose UI: `MainScreen` (Notifications and Reminders tabs) and `EditorDialog` (title, details, quick-time chips, date and time pickers). |
+| `Models.kt` | Data classes: `Captured` (a notification, live or from history) and `Task` (a saved reminder). |
+| `Theme.kt` | `SchedNoteTheme`: Material 3 dynamic colors on API 31+, indigo fallback below. Follows the system dark mode. |
 | `Times.kt` | Time helpers and display formatting. |
 | `Helpers.kt` | Settings intents, the tile-add request (API 33+) and the app icon cache. |
 | `SchedNoteApp.kt` | Creates the notification channel and re-arms alarms on start. |
