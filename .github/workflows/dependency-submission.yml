@@ -29,4 +29,6 @@ jobs:
         uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           dependency-graph: generate-and-submit
+          # Only what ships in the app. Build tools are left out, so they raise no alerts.
+          dependency-graph-include-configurations: releaseRuntimeClasspath
           cache-disabled: true
